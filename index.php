@@ -271,61 +271,51 @@
                 <?php else: ?>
                     <div class="episodes-container">
                         <?php foreach ($episodes as $episode): ?>
-                            <?php 
-                                $truncatedDesc = getTruncatedDescription($episode->description);
-                                $needsToggle = strlen(strip_tags($episode->description)) > 150;
+                            <?php
+                                $plainDesc = strip_tags($episode->description);
+                                $needsToggle = strlen($plainDesc) > 100;
+                                $apple_key = strtolower(trim($episode->title));
+                                $apple_url = isset($apple_links[$apple_key]) ? $apple_links[$apple_key] : $apple_show_url;
                             ?>
                             <div class="episode-card">
-                                <div class="episode-info">
-                                    <span class="episode-number"><?php echo htmlspecialchars($episode->episode_number); ?>.</span>
-                                    <span class="episode-date"><?php echo formatDate($episode->pub_date); ?></span>
-                                    <?php if ($episode->duration): ?>
-                                        <span class="episode-duration"><?php echo formatDuration($episode->duration); ?></span>
+                                <div class="episode-row-main">
+                                    <div class="episode-row-left">
+                                        <span class="episode-number"><?php echo htmlspecialchars($episode->episode_number); ?>.</span>
+                                        <h3 class="episode-title"><?php echo htmlspecialchars($episode->title); ?></h3>
+                                    </div>
+                                    <div class="episode-row-right">
+                                        <span class="episode-date"><?php echo formatDate($episode->pub_date); ?></span>
+                                        <?php if ($episode->duration): ?>
+                                            <span class="episode-duration"><?php echo formatDuration($episode->duration); ?></span>
+                                        <?php endif; ?>
+                                        <a href="<?php echo htmlspecialchars($episode->link); ?>" class="episode-button episode-button--spotify" target="_blank" rel="noopener noreferrer">
+                                            <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                                            Spotify
+                                        </a>
+                                        <a href="<?php echo htmlspecialchars($apple_url); ?>" class="episode-button episode-button--apple" target="_blank" rel="noopener noreferrer">
+                                            <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12.003 0C5.376 0 0 5.376 0 12.003 0 18.627 5.376 24 12.003 24 18.627 24 24 18.627 24 12.003 24 5.376 18.627 0 12.003 0zm-.001 4.153a7.849 7.849 0 110 15.698 7.849 7.849 0 010-15.698zm0 1.62a6.23 6.23 0 100 12.46 6.23 6.23 0 000-12.46zm.042 2.125c1.084 0 2.042.427 2.75 1.118a3.84 3.84 0 011.118 2.75c0 1.498-.846 2.8-2.087 3.47v1.463a.75.75 0 01-1.5 0v-1.463A3.854 3.854 0 018.238 11.766a3.84 3.84 0 011.118-2.75 3.84 3.84 0 012.688-1.118zm0 1.5a2.354 2.354 0 100 4.708 2.354 2.354 0 000-4.708z"/></svg>
+                                            Apple Podcasts
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="episode-row-desc">
+                                    <div
+                                        class="episode-description"
+                                        id="desc-<?php echo htmlspecialchars($episode->guid); ?>"
+                                        data-expanded="false"
+                                        data-truncated="<?php echo htmlspecialchars($plainDesc); ?>"
+                                        data-full="<?php echo htmlspecialchars($episode->description); ?>"
+                                    ><?php echo htmlspecialchars($plainDesc); ?></div>
+                                    <?php if ($needsToggle): ?>
+                                        <button
+                                            class="expand-btn"
+                                            id="btn-<?php echo htmlspecialchars($episode->guid); ?>"
+                                            onclick="toggleDescription('<?php echo htmlspecialchars($episode->guid); ?>')"
+                                            aria-label="Näytä loput"
+                                        >
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                        </button>
                                     <?php endif; ?>
-                                </div>
-                                <h3 class="episode-title"><?php echo htmlspecialchars($episode->title); ?></h3>
-                                <div 
-                                    class="episode-description" 
-                                    id="desc-<?php echo htmlspecialchars($episode->guid); ?>"
-                                    data-expanded="false"
-                                    data-truncated="<?php echo htmlspecialchars($truncatedDesc); ?>"
-                                    data-full="<?php echo htmlspecialchars($episode->description); ?>"
-                                >
-                                    <?php echo htmlspecialchars($truncatedDesc); ?>
-                                </div>
-                                <?php if ($needsToggle): ?>
-                                    <button
-                                        class="expand-btn"
-                                        id="btn-<?php echo htmlspecialchars($episode->guid); ?>"
-                                        onclick="toggleDescription('<?php echo htmlspecialchars($episode->guid); ?>')"
-                                        aria-label="Näytä loput"
-                                    >
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-                                    </button>
-                                <?php endif; ?>
-                                <div class="episode-actions">
-                                    <a
-                                        href="<?php echo htmlspecialchars($episode->link); ?>"
-                                        class="episode-button episode-button--spotify"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
-                                        Spotify
-                                    </a>
-                                    <?php
-                                        $apple_key = strtolower(trim($episode->title));
-                                        $apple_url = isset($apple_links[$apple_key]) ? $apple_links[$apple_key] : $apple_show_url;
-                                    ?>
-                                    <a
-                                        href="<?php echo htmlspecialchars($apple_url); ?>"
-                                        class="episode-button episode-button--apple"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12.003 0C5.376 0 0 5.376 0 12.003 0 18.627 5.376 24 12.003 24 18.627 24 24 18.627 24 12.003 24 5.376 18.627 0 12.003 0zm-.001 4.153a7.849 7.849 0 110 15.698 7.849 7.849 0 010-15.698zm0 1.62a6.23 6.23 0 100 12.46 6.23 6.23 0 000-12.46zm.042 2.125c1.084 0 2.042.427 2.75 1.118a3.84 3.84 0 011.118 2.75c0 1.498-.846 2.8-2.087 3.47v1.463a.75.75 0 01-1.5 0v-1.463A3.854 3.854 0 018.238 11.766a3.84 3.84 0 011.118-2.75 3.84 3.84 0 012.688-1.118zm0 1.5a2.354 2.354 0 100 4.708 2.354 2.354 0 000-4.708z"/></svg>
-                                        Apple Podcasts
-                                    </a>
                                 </div>
                             </div>
                         <?php endforeach; ?>
