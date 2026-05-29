@@ -11,6 +11,8 @@ const searchInput = document.querySelector('.search-input');
 const cards = document.querySelectorAll('.episode-card');
 const searchCount = document.getElementById('search-count');
 
+const activeGenres = new Set();
+
 cards.forEach(card => {
     const titleEl = card.querySelector('.episode-title');
     titleEl.setAttribute('data-original', titleEl.textContent);
@@ -71,18 +73,25 @@ function restoreCard(card) {
     card.querySelector('.match-badges')?.remove();
 }
 
-searchInput.addEventListener('input', () => {
+function cardMatchesGenre(card) {
+    if (activeGenres.size === 0) return true;
+    const genres = (card.dataset.genres || '').split(',').map(g => g.trim()).filter(Boolean);
+    return genres.some(g => activeGenres.has(g));
+}
+
+function updateVisibility() {
     const term = searchInput.value.trim();
     const termLower = term.toLowerCase();
-
     let matchCount = 0;
 
     cards.forEach(card => {
         restoreCard(card);
 
+        const genreMatch = cardMatchesGenre(card);
+
         if (!term) {
-            card.style.display = '';
-            searchCount.textContent = '';
+            card.style.display = genreMatch ? '' : 'none';
+            if (genreMatch) matchCount++;
             return;
         }
 
@@ -96,7 +105,7 @@ searchInput.addEventListener('input', () => {
         const titleMatch = originalTitle.toLowerCase().includes(termLower);
         const descMatch = fullDescText.toLowerCase().includes(termLower);
 
-        if (!titleMatch && !descMatch) {
+        if (!(titleMatch || descMatch) || !genreMatch) {
             card.style.display = 'none';
             return;
         }
@@ -146,11 +155,45 @@ searchInput.addEventListener('input', () => {
         titleEl.after(badgeContainer);
     });
 
-    if (term) {
+    if (!term && activeGenres.size === 0) {
+        searchCount.textContent = '';
+    } else if (!term) {
+        searchCount.textContent = matchCount === 1 ? '1 jakso' : matchCount + ' jaksoa';
+    } else {
         searchCount.textContent = matchCount === 0
             ? 'Hakusanalla ei löydy yhtään jaksoa'
             : matchCount === 1
                 ? 'Hakusanalla löytyy 1 jakso'
                 : 'Hakusanalla löytyy ' + matchCount + ' jaksoa';
     }
+}
+
+searchInput.addEventListener('input', updateVisibility);
+
+const allChip = document.querySelector('.genre-chip[data-genre=""]');
+
+document.querySelectorAll('.genre-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+        const genre = chip.dataset.genre;
+
+        if (genre === '') {
+            activeGenres.clear();
+            document.querySelectorAll('.genre-chip').forEach(c => c.classList.remove('genre-chip--active'));
+            allChip.classList.add('genre-chip--active');
+        } else {
+            if (activeGenres.has(genre)) {
+                activeGenres.delete(genre);
+                chip.classList.remove('genre-chip--active');
+            } else {
+                activeGenres.add(genre);
+                chip.classList.add('genre-chip--active');
+                allChip.classList.remove('genre-chip--active');
+            }
+            if (activeGenres.size === 0) {
+                allChip.classList.add('genre-chip--active');
+            }
+        }
+
+        updateVisibility();
+    });
 });

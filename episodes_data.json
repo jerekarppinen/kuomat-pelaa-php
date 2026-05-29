@@ -1,0 +1,47 @@
+{
+  "d55e70c3-793c-403b-b9a0-079fd6054576": {
+    "games": [
+      { "name": "Silent Hill 4: The Room", "genres": ["Horror", "Seikkailu"] }
+    ]
+  },
+  "00ca85fd-17ac-41d9-b5be-702176c173f1": {
+    "games": [
+      { "name": "Into the Breach", "genres": ["Strategia", "Roguelike"] },
+      { "name": "Portal",           "genres": ["Puzzle"] },
+      { "name": "Silent Hill",      "genres": ["Horror", "Seikkailu"] }
+    ]
+  },
+  "cd891081-19de-4c7b-bcf3-348472ac6c79": {
+    "games": [
+      { "name": "Broken Sword: The Shadow of the Templars", "genres": ["Seikkailu", "Point-and-click"] },
+      { "name": "Pokémon Champions",                        "genres": ["RPG"] }
+    ]
+  },
+  "1f59205a-e1aa-437f-bb99-2ea23d37533e": {
+    "games": [
+      { "name": "Metal Gear Solid", "genres": ["Action", "Stealth"] }
+    ]
+  },
+  "49df1eb5-332f-4665-bf41-2af618c09f40": {
+    "games": [
+      { "name": "Resident Evil",    "genres": ["Horror", "Action"] }
+    ]
+  },
+  "17b06258-31a5-404c-8cba-7ef2ea1c3a03": {
+    "games": [
+      { "name": "Paranormasight",    "genres": ["Visual novel", "Horror"] },
+      { "name": "The Longest Journey", "genres": ["Seikkailu", "Point-and-click"] }
+    ]
+  },
+  "1b28308c-4f08-4dbe-b080-8df1dd5697a7": {
+    "games": [
+      { "name": "Cairn", "genres": ["Seikkailu", "Indie"] }
+    ]
+  },
+  "bfaf7ca5-3126-4af7-9a0e-8114038d7550": {
+    "games": [
+      { "name": "Stray",           "genres": ["Seikkailu", "Indie"] },
+      { "name": "Pokémon Crystal", "genres": ["RPG"] }
+    ]
+  }
+}

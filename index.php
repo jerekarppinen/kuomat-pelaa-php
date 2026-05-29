@@ -152,6 +152,23 @@
     $episodes = get_episodes($rss_url);
     $apple_links = get_apple_episode_links($apple_podcast_id);
     $loading = false;
+
+    // Load game/genre data
+    $episodes_data = [];
+    $episodes_data_file = __DIR__ . '/episodes_data.json';
+    if (file_exists($episodes_data_file)) {
+        $episodes_data = json_decode(file_get_contents($episodes_data_file), true) ?? [];
+    }
+    $all_genres = [];
+    foreach ($episodes_data as $ep) {
+        foreach ($ep['games'] as $game) {
+            foreach ($game['genres'] as $genre) {
+                $all_genres[$genre] = true;
+            }
+        }
+    }
+    ksort($all_genres);
+    $all_genres = array_keys($all_genres);
     ?>
 
     <script>
@@ -264,6 +281,16 @@
                     </button>
                     <div id="rss-toast" class="rss-toast" aria-live="polite"></div>
                 </div>
+                <?php if (!empty($all_genres)): ?>
+                <div class="genre-filters">
+                    <button class="genre-chip genre-chip--active" data-genre="">Kaikki</button>
+                    <?php foreach ($all_genres as $genre): ?>
+                        <button class="genre-chip" data-genre="<?php echo htmlspecialchars($genre); ?>">
+                            <?php echo htmlspecialchars($genre); ?>
+                        </button>
+                    <?php endforeach; ?>
+                </div>
+                <?php endif; ?>
                 <?php if ($loading): ?>
                     <div class='loading-container'>
                         <div class="spinner"></div>
@@ -271,19 +298,34 @@
                 <?php else: ?>
                     <div class="episodes-container">
                         <?php foreach ($episodes as $episode): ?>
-                            <?php 
-                                $truncatedDesc = getTruncatedDescription($episode->description);
-                                $needsToggle = strlen(strip_tags($episode->description)) > 150;
+                            <?php
+                                $truncatedDesc = strip_tags($episode->description);
+                                $needsToggle = strlen($truncatedDesc) > 150;
+                                $ep_data = $episodes_data[$episode->guid] ?? null;
+                                $ep_genres = [];
+                                if ($ep_data) {
+                                    foreach ($ep_data['games'] as $game) {
+                                        foreach ($game['genres'] as $genre) {
+                                            $ep_genres[] = $genre;
+                                        }
+                                    }
+                                    $ep_genres = array_unique($ep_genres);
+                                }
                             ?>
-                            <div class="episode-card">
-                                <div class="episode-info">
+                            <div class="episode-card" data-genres="<?php echo htmlspecialchars(implode(',', $ep_genres)); ?>">
+                                <div class="episode-header">
                                     <span class="episode-number"><?php echo htmlspecialchars($episode->episode_number); ?>.</span>
-                                    <span class="episode-date"><?php echo formatDate($episode->pub_date); ?></span>
-                                    <?php if ($episode->duration): ?>
-                                        <span class="episode-duration"><?php echo formatDuration($episode->duration); ?></span>
-                                    <?php endif; ?>
+                                    <h3 class="episode-title"><?php echo htmlspecialchars($episode->title); ?></h3>
                                 </div>
-                                <h3 class="episode-title"><?php echo htmlspecialchars($episode->title); ?></h3>
+                                <div class="episode-meta">
+                                    <div class="episode-meta-tags">
+                                        <?php foreach ($ep_genres as $genre): ?>
+                                            <span class="game-genre-tag"><?php echo htmlspecialchars($genre); ?></span>
+                                        <?php endforeach; ?>
+                                    </div>
+                                    <span class="episode-meta-date"><?php echo formatDate($episode->pub_date); ?></span>
+                                    <span class="episode-meta-duration"><?php echo $episode->duration ? formatDuration($episode->duration) : ''; ?></span>
+                                </div>
                                 <div 
                                     class="episode-description" 
                                     id="desc-<?php echo htmlspecialchars($episode->guid); ?>"
