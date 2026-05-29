@@ -242,14 +242,15 @@
         <div class="search-container">
             <div class="container">
                 <form class="search-form" action="#" method="get">
-                    <input 
-                        type="text" 
-                        class="search-input" 
-                        placeholder="Hae jaksoja hakusanalla" 
+                    <input
+                        type="text"
+                        class="search-input"
+                        placeholder="Hae jaksoja hakusanalla"
                         aria-label="Search podcasts"
                         name="q"
                     />
                 </form>
+                <p id="search-count" class="search-count" aria-live="polite"></p>
             </div>
         </div>
 

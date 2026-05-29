@@ -9,6 +9,7 @@ function copyRssUrl(url, btn) {
 
 const searchInput = document.querySelector('.search-input');
 const cards = document.querySelectorAll('.episode-card');
+const searchCount = document.getElementById('search-count');
 
 cards.forEach(card => {
     const titleEl = card.querySelector('.episode-title');
@@ -74,11 +75,14 @@ searchInput.addEventListener('input', () => {
     const term = searchInput.value.trim();
     const termLower = term.toLowerCase();
 
+    let matchCount = 0;
+
     cards.forEach(card => {
         restoreCard(card);
 
         if (!term) {
             card.style.display = '';
+            searchCount.textContent = '';
             return;
         }
 
@@ -98,6 +102,7 @@ searchInput.addEventListener('input', () => {
         }
 
         card.style.display = '';
+        matchCount++;
 
         if (titleMatch) {
             titleEl.innerHTML = escapeHtml(originalTitle).replace(
@@ -140,4 +145,12 @@ searchInput.addEventListener('input', () => {
         }
         titleEl.after(badgeContainer);
     });
+
+    if (term) {
+        searchCount.textContent = matchCount === 0
+            ? 'Hakusanalla ei löydy yhtään jaksoa'
+            : matchCount === 1
+                ? 'Hakusanalla löytyy 1 jakso'
+                : 'Hakusanalla löytyy ' + matchCount + ' jaksoa';
+    }
 });
