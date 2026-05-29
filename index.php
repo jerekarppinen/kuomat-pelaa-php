@@ -159,17 +159,17 @@
             const description = document.getElementById('desc-' + guid);
             const button = document.getElementById('btn-' + guid);
             const isExpanded = description.getAttribute('data-expanded') === 'true';
-            
+
             if (isExpanded) {
-                // Show truncated version
                 description.textContent = description.getAttribute('data-truncated');
                 description.setAttribute('data-expanded', 'false');
-                button.textContent = 'Näytä loput';
+                button.classList.remove('expand-btn--open');
+                button.setAttribute('aria-label', 'Näytä loput');
             } else {
-                // Show full version (as HTML)
                 description.innerHTML = description.getAttribute('data-full');
                 description.setAttribute('data-expanded', 'true');
-                button.textContent = 'Näytä vähemmän';
+                button.classList.add('expand-btn--open');
+                button.setAttribute('aria-label', 'Näytä vähemmän');
             }
         }
     </script>
@@ -237,7 +237,14 @@
 
         <section class="episodes-section">
             <div class="container">
-                <h2 class="section-title">Jaksot</h2>
+                <div class="section-title-row">
+                    <h2 class="section-title">Jaksot</h2>
+                    <button type="button" class="rss-link" onclick="copyRssUrl('<?php echo htmlspecialchars($rss_url); ?>', this)">
+                        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19.01 7.38 20 6.18 20C4.98 20 4 19.01 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1z"/></svg>
+                        RSS-syöte
+                    </button>
+                    <div id="rss-toast" class="rss-toast" aria-live="polite"></div>
+                </div>
                 <?php if ($loading): ?>
                     <div class='loading-container'>
                         <div class="spinner"></div>
@@ -267,6 +274,16 @@
                                 >
                                     <?php echo htmlspecialchars($truncatedDesc); ?>
                                 </div>
+                                <?php if ($needsToggle): ?>
+                                    <button
+                                        class="expand-btn"
+                                        id="btn-<?php echo htmlspecialchars($episode->guid); ?>"
+                                        onclick="toggleDescription('<?php echo htmlspecialchars($episode->guid); ?>')"
+                                        aria-label="Näytä loput"
+                                    >
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                    </button>
+                                <?php endif; ?>
                                 <div class="episode-actions">
                                     <a
                                         href="<?php echo htmlspecialchars($episode->link); ?>"
@@ -290,15 +307,6 @@
                                         <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12.003 0C5.376 0 0 5.376 0 12.003 0 18.627 5.376 24 12.003 24 18.627 24 24 18.627 24 12.003 24 5.376 18.627 0 12.003 0zm-.001 4.153a7.849 7.849 0 110 15.698 7.849 7.849 0 010-15.698zm0 1.62a6.23 6.23 0 100 12.46 6.23 6.23 0 000-12.46zm.042 2.125c1.084 0 2.042.427 2.75 1.118a3.84 3.84 0 011.118 2.75c0 1.498-.846 2.8-2.087 3.47v1.463a.75.75 0 01-1.5 0v-1.463A3.854 3.854 0 018.238 11.766a3.84 3.84 0 011.118-2.75 3.84 3.84 0 012.688-1.118zm0 1.5a2.354 2.354 0 100 4.708 2.354 2.354 0 000-4.708z"/></svg>
                                         Apple Podcasts
                                     </a>
-                                    <?php if ($needsToggle): ?>
-                                        <button 
-                                            class="episode-button" 
-                                            id="btn-<?php echo htmlspecialchars($episode->guid); ?>"
-                                            onclick="toggleDescription('<?php echo htmlspecialchars($episode->guid); ?>')"
-                                        >
-                                            Näytä loput
-                                        </button>
-                                    <?php endif; ?>
                                 </div>
                             </div>
                         <?php endforeach; ?>
