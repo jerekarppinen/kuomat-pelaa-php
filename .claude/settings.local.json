@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s \"https://itunes.apple.com/lookup?id=1896840479&entity=podcastEpisode&limit=5&country=us\")",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); [print\\(r.get\\('trackName',''\\), '|', r.get\\('trackViewUrl',''\\)[:80]\\) for r in d['results'] if r.get\\('wrapperType'\\)=='podcastEpisode']\")",
+      "Bash(python3 -m pip install pillow -q)",
+      "Bash(python3 -c \"from PIL import Image; print\\('ok'\\)\")",
+      "Bash(ffmpeg -i /mnt/c/kuomat-pelaa-php/signal-2026-05-29-141942_002.jpeg -vf \"crop=700:700:50:0\" /mnt/c/kuomat-pelaa-php/jere.jpeg -y)",
+      "Bash(ffmpeg -i /mnt/c/kuomat-pelaa-php/signal-2026-05-29-141942_002.jpeg -vf \"crop=1000:1000:100:0\" /mnt/c/kuomat-pelaa-php/jere.jpeg -y)",
+      "Bash(curl -s \"https://anchor.fm/s/e698ed4c/podcast/rss\")",
+      "Bash(php -r ' *)"
+    ]
+  }
+}

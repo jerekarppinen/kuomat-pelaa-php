@@ -299,6 +299,14 @@
             flex-shrink: 0;
         }
 
+        .episode-meta {
+            display: contents;
+        }
+
+        .episode-buttons {
+            display: contents;
+        }
+
         .episode-date {
             color: #777;
             font-size: 0.82rem;
@@ -489,32 +497,71 @@
                 flex-direction: column;
                 text-align: center;
             }
-            
+
             .logo {
                 margin-bottom: 1rem;
             }
-            
+
             .hosts-container {
                 flex-direction: column;
                 align-items: center;
             }
-            
+
             .host-card {
                 margin-bottom: 2rem;
             }
-            
+
             .logo img {
                 width: 150px;
                 height: 150px;
             }
-            
+
             .search-form {
                 flex-direction: column;
                 padding: 0 1rem;
             }
-            
+
             .search-input {
                 border-radius: 4px;
                 margin-bottom: 0;
+            }
+
+            /* Episode cards: stack title, meta and buttons vertically */
+            .episode-row-main {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .episode-row-right {
+                display: flex;
+                flex-direction: column;
+                gap: 0.4rem;
+            }
+
+            .episode-meta {
+                display: flex;
+                gap: 0.6rem;
+                align-items: center;
+            }
+
+            .episode-buttons {
+                display: flex;
+                gap: 0.5rem;
+            }
+
+            .episode-date,
+            .episode-duration {
+                font-size: 0.78rem;
+            }
+
+            .episode-button {
+                padding: 0.45rem 0.8rem;
+                font-size: 0.82rem;
+                flex: 1;
+                justify-content: center;
+            }
+
+            .episode-row-desc {
+                padding-left: 0;
             }
         }
