@@ -226,6 +226,9 @@
         }
 
         .episode-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
             padding: 0.5rem 1rem;
             background-color: #009577;
             color: white;
@@ -234,11 +237,34 @@
             cursor: pointer;
             text-decoration: none;
             font-weight: bold;
+            font-size: 0.9rem;
             transition: background-color 0.3s;
         }
 
         .episode-button:hover {
             background-color: #007A5F;
+        }
+
+        .episode-button--spotify {
+            background-color: #1DB954;
+        }
+
+        .episode-button--spotify:hover {
+            background-color: #17A047;
+        }
+
+        .episode-button--apple {
+            background-color: #872EC4;
+        }
+
+        .episode-button--apple:hover {
+            background-color: #6B23A0;
+        }
+
+        .episode-button svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
         }
 
         /* Loading styles */
