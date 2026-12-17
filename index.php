@@ -78,6 +78,7 @@
         public $pub_date;
         public $link;
         public $guid;
+        public $duration;
         
         public static function from_rss_item($item, $episode_number) {
             $episode = new self();

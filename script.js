@@ -20,6 +20,18 @@ function escapeRegex(str) {
     return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+// Suora ja kaareva heittomerkki (' ja ’) tulkitaan samaksi merkiksi
+function termRegex(term) {
+    const pattern = escapeRegex(term).replace(/['’‘ʼ´`]/g, "['’‘ʼ´`]");
+    return new RegExp('(' + pattern + ')', 'gi');
+}
+
+// Poistaa tagit ja purkaa HTML-entiteetit (esim. &#39; -> ')
+function htmlToText(html) {
+    const withoutTags = html.replace(/<[^>]+>/g, ' ');
+    return new DOMParser().parseFromString(withoutTags, 'text/html').documentElement.textContent;
+}
+
 function escapeHtml(str) {
     return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -33,11 +45,11 @@ function highlightInHtml(html, term) {
 
 function highlightTextNodes(node, term) {
     if (node.nodeType === Node.TEXT_NODE) {
-        const regex = new RegExp('(' + escapeRegex(term) + ')', 'gi');
+        const regex = termRegex(term);
         if (regex.test(node.textContent)) {
             const wrapper = document.createElement('span');
             wrapper.innerHTML = escapeHtml(node.textContent).replace(
-                new RegExp('(' + escapeRegex(term) + ')', 'gi'),
+                termRegex(term),
                 '<mark>$1</mark>'
             );
             node.parentNode.replaceChild(wrapper, node);
@@ -73,7 +85,6 @@ function restoreCard(card) {
 
 searchInput.addEventListener('input', () => {
     const term = searchInput.value.trim();
-    const termLower = term.toLowerCase();
 
     let matchCount = 0;
 
@@ -91,10 +102,10 @@ searchInput.addEventListener('input', () => {
         const expandBtn = card.querySelector('.expand-btn');
 
         const originalTitle = titleEl.getAttribute('data-original');
-        const fullDescText = (descEl.getAttribute('data-full') || '').replace(/<[^>]+>/g, ' ');
+        const fullDescText = htmlToText(descEl.getAttribute('data-full') || '');
 
-        const titleMatch = originalTitle.toLowerCase().includes(termLower);
-        const descMatch = fullDescText.toLowerCase().includes(termLower);
+        const titleMatch = termRegex(term).test(originalTitle);
+        const descMatch = termRegex(term).test(fullDescText);
 
         if (!titleMatch && !descMatch) {
             card.style.display = 'none';
@@ -106,7 +117,7 @@ searchInput.addEventListener('input', () => {
 
         if (titleMatch) {
             titleEl.innerHTML = escapeHtml(originalTitle).replace(
-                new RegExp('(' + escapeRegex(term) + ')', 'gi'),
+                termRegex(term),
                 '<mark>$1</mark>'
             );
         }
@@ -121,9 +132,9 @@ searchInput.addEventListener('input', () => {
             descEl.innerHTML = highlighted;
         } else {
             const truncated = descEl.getAttribute('data-truncated') || '';
-            if (truncated.toLowerCase().includes(termLower)) {
+            if (termRegex(term).test(truncated)) {
                 descEl.innerHTML = escapeHtml(truncated).replace(
-                    new RegExp('(' + escapeRegex(term) + ')', 'gi'),
+                    termRegex(term),
                     '<mark>$1</mark>'
                 );
             }

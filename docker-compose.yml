@@ -1,7 +1,6 @@
-version: '3.8'
 services:
   php:
-    build: .
+    image: php:8.6-apache
     ports:
       - "8080:80"
     volumes:
